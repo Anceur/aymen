@@ -9,9 +9,6 @@
   "homepage": "https://github.com/Meykiio/openstore-dz#readme",
   "bugs": {
     "url": "https://github.com/Meykiio/openstore-dz/issues"
-
-
-    
   },
   "repository": {
     "type": "git",
@@ -78,8 +75,8 @@
     "jsdom": "^26.1.0",
     "knip": "^6.3.0",
     "prettier": "^3.7.3",
-    "typescript": "^5.8.3",
-    "typescript-eslint": "^8.56.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0",
     "vite": "^7.3.1",
     "vite-tsconfig-paths": "^6.0.2",
     "vitest": "^5.0.4"
