@@ -68,17 +68,22 @@ export function AdminSidebar({
           <Link
             to="/admin"
             onClick={onNavigate}
-            className="admin-sidebar-brand flex min-w-0 items-center gap-2 font-display font-semibold"
+            className="admin-sidebar-brand flex min-w-0 items-center gap-2.5 font-semibold"
+            title={t("admin.dashboard.title")}
           >
-            <Store size={18} className="shrink-0 text-primary" aria-hidden="true" />
-            <span className="truncate">{t("admin.dashboard.title")}</span>
+            <span className="admin-brand-mark">
+              <Store size={16} aria-hidden="true" />
+            </span>
+            <span className="admin-brand-name truncate text-[15px]">
+              {t("admin.dashboard.title")}
+            </span>
           </Link>
 
           <button
             type="button"
             onClick={onNavigate}
             aria-label={t("common.close")}
-            className="ms-auto inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-outline text-on-surface-muted lg:hidden"
+            className="ms-auto inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-outline text-on-surface-muted lg:hidden"
           >
             <X size={16} aria-hidden="true" />
           </button>
@@ -106,15 +111,16 @@ export function AdminSidebar({
         </nav>
 
         <div className="admin-sidebar-footer">
-          <LocaleSwitcher className="min-w-0 flex-1" />
-          <ThemeToggle />
-        </div>
+          <div className="admin-footer-tools">
+            <LocaleSwitcher className="min-w-0 flex-1" />
+            <ThemeToggle />
+          </div>
 
-        <div className="admin-sidebar-footer flex-col !items-stretch">
           <Link
             to="/"
             onClick={onNavigate}
-            className="admin-nav-item justify-center border border-outline"
+            className="admin-nav-item"
+            title={t("admin.shopLink")}
           >
             <Store aria-hidden="true" />
             <span className="admin-nav-label">{t("admin.shopLink")}</span>
@@ -123,7 +129,8 @@ export function AdminSidebar({
           <button
             type="button"
             onClick={() => void signOut()}
-            className="admin-nav-item justify-center"
+            className="admin-nav-item"
+            title={t("nav.logout")}
           >
             <LogOut aria-hidden="true" />
             <span className="admin-nav-label">{t("nav.logout")}</span>
@@ -134,7 +141,8 @@ export function AdminSidebar({
             onClick={onToggleCollapse}
             aria-expanded={!collapsed}
             aria-label={collapsed ? t("admin.nav.expand") : t("admin.nav.collapse")}
-            className="admin-collapse-toggle admin-nav-item !border !border-outline justify-center"
+            title={collapsed ? t("admin.nav.expand") : t("admin.nav.collapse")}
+            className="admin-collapse-toggle admin-nav-item"
           >
             <ChevronsLeft
               aria-hidden="true"

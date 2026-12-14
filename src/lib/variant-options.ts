@@ -9,6 +9,12 @@ import type { CatalogueVariant } from "./queries";
  * and the gallery follows the colour.
  */
 
+/** "M / Noir", the label a cart line shows for a variant. */
+export function variantLabel(variant: CatalogueVariant): string {
+  const parts = [variant.size, variant.color_name].filter(Boolean);
+  return parts.length > 0 ? parts.join(" / ") : "—";
+}
+
 export type ColourOption = { name: string; hex: string | null; inStock: boolean };
 export type SizeOption = { name: string; inStock: boolean };
 

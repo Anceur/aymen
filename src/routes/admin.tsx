@@ -1,7 +1,7 @@
 import { UpdateNotices } from "@/components/admin/update-notices";
 import { useEffect, useState } from "react";
 import { Link, Outlet, createFileRoute } from "@tanstack/react-router";
-import { Menu } from "lucide-react";
+import { Menu, Store } from "lucide-react";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
 import { Button } from "@/components/ui/button";
 import { LoadingState } from "@/components/ui/feedback";
@@ -96,11 +96,14 @@ function AdminLayout() {
             onClick={() => setNavOpen(true)}
             aria-label={t("admin.nav.menu")}
             aria-expanded={navOpen}
-            className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-outline text-on-surface"
+            className="inline-flex size-10 shrink-0 items-center justify-center rounded-[10px] border border-outline text-on-surface"
           >
             <Menu size={18} aria-hidden="true" />
           </button>
-          <span className="truncate font-display font-semibold">{t("admin.dashboard.title")}</span>
+          <span className="admin-brand-mark">
+            <Store size={16} aria-hidden="true" />
+          </span>
+          <span className="truncate font-semibold">{t("admin.dashboard.title")}</span>
         </div>
 
         <main className="container-page py-6 sm:py-8">

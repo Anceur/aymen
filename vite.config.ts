@@ -3,7 +3,6 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import tsconfigPaths from "vite-tsconfig-paths";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
-import { nitro } from "nitro/vite";
 import { readFileSync } from "node:fs";
 
 // The version, baked in at build time: the dashboard compares it with the
@@ -17,7 +16,6 @@ export default defineConfig({
     tanstackStart({
       router: { entry: "router.tsx" },
     }),
-    nitro({ preset: "vercel" }),
     react(),
     tailwindcss(),
     tsconfigPaths(),
@@ -29,6 +27,26 @@ export default defineConfig({
     // the whole design targets mobile. Dev only; the built output is unaffected.
     host: true,
     strictPort: true,
+    // Pre-transform the shell and home route so the first SSR request finds
+    // them already compiled, instead of triggering a waterfall.
+    warmup: {
+      clientFiles: ["./src/routes/__root.tsx", "./src/routes/index.tsx"],
+      ssrFiles: ["./src/routes/__root.tsx", "./src/routes/index.tsx"],
+    },
+  },
+  // Explicitly declare the heavy deps so Vite pre-bundles them at startup
+  // instead of discovering them lazily on the first request (which triggers
+  // a reload waterfall in dev).
+  optimizeDeps: {
+    include: [
+      "react",
+      "react-dom",
+      "@tanstack/react-router",
+      "@tanstack/react-query",
+      "@supabase/supabase-js",
+      "lucide-react",
+      "sonner",
+    ],
   },
   build: {
     // Product imagery dominates the page. Keep the initial payload small:

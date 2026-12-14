@@ -502,45 +502,50 @@
   transform: none;
 }
 
-/* Product card — full-bleed media, then a small text block. */
+/* Product card — a tall photo with no box, then a short text block.
+   2 per row on phones, 3 on tablets, 4 on desktop. */
 .product-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--s-md);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 36px 20px;
 }
 @media (max-width: 1023px) {
   .product-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 30px 16px;
   }
 }
-@media (max-width: 639px) {
+@media (max-width: 767px) {
   .product-grid {
-    grid-template-columns: 1fr;
-    max-width: 340px;
-    margin-inline: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px 12px;
   }
 }
 
 .product-card {
-  background: var(--surface);
-  border: 1px solid var(--outline);
-  border-radius: var(--r-lg);
-  overflow: hidden;
+  position: relative;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  transition:
-    transform var(--dur-med) var(--ease-back),
-    box-shadow var(--dur-med) var(--ease-out-soft),
-    border-color var(--dur-fast) var(--ease-out-soft);
+  /* Lets the "+" sit on the photo's bottom corner: the photo is 4:5, so its
+     height is 125% of the card's width. */
+  container-type: inline-size;
 }
-.product-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-md);
-  border-color: var(--outline-hi);
+.pc-link {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: inherit;
+  outline: none;
+}
+.pc-link:focus-visible .pc-media {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
 }
 .pc-media {
   position: relative;
   aspect-ratio: 4 / 5;
+  border-radius: var(--r-lg);
   background: linear-gradient(135deg, var(--surface-high), var(--surface-mid));
   display: flex;
   align-items: center;
@@ -549,13 +554,62 @@
   overflow: hidden;
 }
 .pc-media img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform var(--dur-slow) var(--ease-out-soft);
+  transition:
+    transform var(--dur-slow) var(--ease-out-soft),
+    opacity var(--dur-med) var(--ease-out-soft);
 }
-.product-card:hover .pc-media img {
-  transform: scale(1.04);
+.pc-media .pc-alt {
+  opacity: 0;
+}
+@media (hover: hover) {
+  .product-card:hover .pc-media img {
+    transform: scale(1.04);
+  }
+  .product-card:hover .pc-media .pc-alt {
+    opacity: 1;
+  }
+}
+.pc-add {
+  position: absolute;
+  z-index: 1;
+  top: calc(125cqw - 52px);
+  inset-inline-end: 10px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--outline);
+  background: var(--surface);
+  color: var(--on-surface);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease-out-soft),
+    background var(--dur-fast) var(--ease-out-soft),
+    color var(--dur-fast) var(--ease-out-soft);
+}
+.pc-add:hover {
+  transform: scale(1.08);
+  background: var(--on-surface);
+  color: var(--bg);
+}
+.pc-add:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+@media (max-width: 767px) {
+  .pc-add {
+    top: calc(125cqw - 44px);
+    inset-inline-end: 8px;
+    width: 36px;
+    height: 36px;
+  }
 }
 .pc-flag {
   position: absolute;
@@ -584,11 +638,10 @@
   color: var(--bg);
 }
 .pc-body {
-  padding: var(--s-md);
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  flex: 1;
+  gap: 5px;
+  padding-inline: 2px;
 }
 .pc-brand {
   font: 600 9.5px/1 var(--font-body);
@@ -598,10 +651,20 @@
 }
 .pc-title {
   font-family: var(--font-display);
-  font-size: 15.5px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 500;
   color: var(--on-surface);
-  line-height: 1.25;
+  line-height: 1.3;
+  /* Two lines at most, so prices line up across a row. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+@media (max-width: 767px) {
+  .pc-title {
+    font-size: 13.5px;
+  }
 }
 .pc-rating {
   display: flex;
@@ -614,14 +677,13 @@
 }
 .pc-price-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 8px;
-  margin-top: auto;
-  padding-top: 4px;
+  gap: 2px 8px;
 }
 .pc-price {
   font-family: var(--font-mono);
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--on-surface);
   font-variant-numeric: tabular-nums;
@@ -636,8 +698,26 @@
   font: 600 10px/1 var(--font-mono);
   color: var(--positive);
 }
-.pc-cta {
-  margin-top: 8px;
+.pc-swatches {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+}
+.pc-swatches .dot {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--r-full);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15);
+}
+.pc-swatches .more,
+.pc-sizes {
+  font-size: 11.5px;
+  color: var(--on-surface-muted);
+}
+.pc-sizes {
+  margin-top: 2px;
+  letter-spacing: 0.02em;
 }
 
 /* Star rating */
@@ -1151,6 +1231,85 @@ button.gallery-main {
   background: var(--section-alt);
 }
 
+/* --------------------------------------------------------------------------
+   Home hero: clothing rail
+   Products hang from a rail and drift past; hovering pauses the rail and
+   swings the piece, choosing one drops it into the spotlight.
+   -------------------------------------------------------------------------- */
+.rail-viewport {
+  position: relative;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.rail-bar {
+  position: absolute;
+  inset-inline: 0;
+  top: 5px;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--outline-hi), var(--on-surface-muted));
+}
+.rail-track {
+  display: flex;
+  width: max-content;
+  animation: rail-scroll var(--rail-duration, 60s) linear infinite;
+}
+.rail-viewport:hover .rail-track,
+.rail-viewport:focus-within .rail-track {
+  animation-play-state: paused;
+}
+.rail-item {
+  transform-origin: 50% 6px;
+}
+.rail-item:hover,
+.rail-item:focus-visible {
+  animation: rail-sway 1.4s var(--ease-out-soft);
+}
+.rail-spotlight {
+  transform-origin: 50% 0;
+  animation: rail-drop 0.7s var(--ease-out-soft);
+}
+.rail-details {
+  animation: rail-fade 0.5s 0.15s var(--ease-out-soft) both;
+}
+@keyframes rail-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes rail-sway {
+  25% {
+    rotate: 5deg;
+  }
+  50% {
+    rotate: -3.5deg;
+  }
+  75% {
+    rotate: 1.5deg;
+  }
+}
+@keyframes rail-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-28px) rotate(-4deg);
+  }
+}
+@keyframes rail-fade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail-viewport {
+    overflow-x: auto;
+  }
+  .rail-track {
+    animation: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1194,8 +1353,199 @@ html[dir="rtl"] {
   --nav-nudge: -2px;
 }
 
+/* ── Admin theme ──────────────────────────────────────────────────────────────
+   The admin is a work tool, not a shop window, so it gets its own palette:
+   neutral greys, one indigo accent, a sans-serif throughout and tighter radii.
+   Everything is scoped to `.admin-shell`, so the storefront keeps its warm
+   identity, and the accent is fixed rather than following the shop's brand
+   colour, so an owner who picks a pale brand colour never gets unreadable
+   admin buttons. Dialogs render inside the shell, so they pick this up too.
+
+   Contrast, measured: indigo #4f46e5 with white 6.3:1; muted #5b6472 on the
+   #f5f6f8 page 5.7:1. Dark: #818cf8 on #12151c 6.5:1; #9aa3b2 on #0c0e13 7.6:1. */
 .admin-shell {
+  --bg: #f5f6f8;
+  --bg-dim: #eef0f3;
+  --surface: #ffffff;
+  --surface-mid: #f8f9fb;
+  --surface-high: #f1f3f6;
+  --surface-highest: #e5e8ed;
+  --on-surface: #111827;
+  --on-surface-muted: #5b6472;
+  --outline: #e4e7ec;
+  --outline-hi: #cdd2da;
+
+  --primary: #4f46e5;
+  --primary-solid: #4f46e5;
+  --on-primary: #ffffff;
+  --primary-glow: rgba(79, 70, 229, 0.18);
+  --primary-glow-sm: rgba(79, 70, 229, 0.08);
+  --brand-orange: #4f46e5;
+  --secondary: #4f46e5;
+  --on-secondary: #ffffff;
+
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --shadow-md: 0 4px 12px rgba(16, 24, 40, 0.08);
+  --shadow-lg: 0 12px 32px rgba(16, 24, 40, 0.14);
+
+  --nav-bg: #ffffff;
+  --scroll-track: #f1f3f6;
+  --scroll-thumb: #d5dae2;
+  --scroll-thumb-hi: #4f46e5;
+  --toggle-bg: rgba(79, 70, 229, 0.06);
+  --toggle-border: rgba(79, 70, 229, 0.22);
+  --table-header-bg: #f8f9fb;
+  --table-header-fg: #5b6472;
+  --table-row-bg: #ffffff;
+  --table-row-hover: #f8f9fb;
+  --table-border: #e4e7ec;
+  --section-alt: #f1f3f6;
+
+  --font-display: "Outfit Variable", "Cairo Variable", sans-serif;
+  --r-xs: 4px;
+  --r-sm: 8px;
+  --r-md: 10px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+  --content-max: 1240px;
+
   min-height: 100dvh;
+  background: var(--bg);
+  color: var(--on-surface);
+}
+
+[data-theme="dark"] .admin-shell {
+  --bg: #0c0e13;
+  --bg-dim: #08090d;
+  --surface: #12151c;
+  --surface-mid: #161a22;
+  --surface-high: #1c212b;
+  --surface-highest: #262c38;
+  --on-surface: #e6e8ee;
+  --on-surface-muted: #9aa3b2;
+  --outline: #232836;
+  --outline-hi: #353c4d;
+
+  --primary: #818cf8;
+  --primary-solid: #6366f1;
+  --on-primary: #ffffff;
+  --primary-glow: rgba(129, 140, 248, 0.22);
+  --primary-glow-sm: rgba(129, 140, 248, 0.1);
+  --brand-orange: #818cf8;
+  --secondary: #6366f1;
+  --on-secondary: #ffffff;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.5);
+
+  --nav-bg: #0f1218;
+  --scroll-track: #12151c;
+  --scroll-thumb: #262c38;
+  --scroll-thumb-hi: #818cf8;
+  --toggle-bg: rgba(129, 140, 248, 0.08);
+  --toggle-border: rgba(129, 140, 248, 0.25);
+  --table-header-bg: #161a22;
+  --table-header-fg: #9aa3b2;
+  --table-row-bg: #12151c;
+  --table-row-hover: #161a22;
+  --table-border: #232836;
+  --section-alt: #0f1218;
+}
+
+/* Admin pages were written with literal radii; bring them onto the admin scale. */
+.admin-shell .rounded-\[16px\] {
+  border-radius: var(--r-lg);
+}
+.admin-shell .rounded-\[12px\],
+.admin-shell .rounded-\[10px\] {
+  border-radius: var(--r-sm);
+}
+
+/* Buttons: squared-off and calm. No lift on hover; a dashboard is clicked all
+   day and movement under the cursor gets tiring. */
+.admin-shell .btn {
+  border-radius: var(--r-sm);
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 10px 16px;
+}
+.admin-shell .btn-sm {
+  font-size: 12.5px;
+  padding: 7px 12px;
+}
+.admin-shell .btn-lg {
+  font-size: 14px;
+  padding: 11px 20px;
+}
+.admin-shell .btn-icon {
+  padding: 0;
+}
+.admin-shell .btn:hover:not(:disabled) {
+  transform: none;
+  box-shadow: none;
+}
+.admin-shell .btn-primary:hover:not(:disabled),
+.admin-shell .btn-berry:hover:not(:disabled) {
+  opacity: 1;
+  filter: brightness(1.08);
+}
+.admin-shell .btn-secondary {
+  background: var(--surface);
+  color: var(--on-surface);
+  border: 1px solid var(--outline-hi);
+  box-shadow: var(--shadow-sm);
+}
+.admin-shell .btn-secondary:hover:not(:disabled) {
+  background: var(--surface-high);
+}
+
+/* Forms: sentence-case labels, 1px borders, a soft focus ring. */
+.admin-shell .form-group label {
+  font: 500 13px/1.3 var(--font-body);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--on-surface);
+}
+.admin-shell .form-input,
+.admin-shell .form-select,
+.admin-shell .form-textarea {
+  border-width: 1px;
+  border-color: var(--outline-hi);
+  height: 40px;
+  padding-block: 8px;
+  box-shadow: var(--shadow-sm);
+}
+.admin-shell .form-textarea {
+  height: 96px;
+}
+.admin-shell .form-input:focus,
+.admin-shell .form-select:focus,
+.admin-shell .form-textarea:focus {
+  border-color: var(--primary-solid);
+  box-shadow: 0 0 0 3px var(--primary-glow);
+}
+
+/* Tables: quiet header, denser rows. */
+.admin-shell .table-wrap {
+  box-shadow: var(--shadow-sm);
+}
+.admin-shell .ds-table th {
+  padding: 10px 14px;
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+.admin-shell .ds-table td {
+  padding: 11px 14px;
+}
+
+/* Page titles: sans, tight, one size across every admin page. */
+.admin-shell main h1 {
+  font-size: 1.5rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
 }
 
 .admin-sidebar {
@@ -1231,38 +1581,108 @@ html[dir="rtl"] {
 }
 
 .admin-nav-group-label {
-  font: 600 10px/1 var(--font-body);
-  letter-spacing: 0.12em;
+  font: 600 11px/1 var(--font-body);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--outline-hi);
-  padding: 14px 10px 7px;
+  color: var(--on-surface-muted);
+  padding: 14px 10px 8px;
 }
 
+.admin-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: var(--r-sm);
+  background: var(--primary-solid);
+  color: var(--on-primary);
+}
+
+/* ── Admin animations ────────────────────────────────────────────────────────
+   Purposeful motion only: entrance stagger, a hover nudge, and an indicator
+   scale-in. The page content fades up on load. Everything respects
+   prefers-reduced-motion via the global rule at the bottom of this file. */
+
+@keyframes admin-nav-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--nav-nudge) * -8));
+  }
+}
+
+@keyframes admin-indicator-in {
+  from {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+}
+
+@keyframes admin-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes admin-brand-in {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
+/* Nav items slide in from the inline-start edge on first render */
+.admin-sidebar-nav li {
+  animation: admin-nav-in 0.32s var(--ease-out-soft) both;
+}
+.admin-sidebar-nav li:nth-child(1) { animation-delay: 0.04s; }
+.admin-sidebar-nav li:nth-child(2) { animation-delay: 0.08s; }
+.admin-sidebar-nav li:nth-child(3) { animation-delay: 0.12s; }
+.admin-sidebar-nav li:nth-child(4) { animation-delay: 0.16s; }
+.admin-sidebar-nav li:nth-child(5) { animation-delay: 0.20s; }
+.admin-sidebar-nav li:nth-child(6) { animation-delay: 0.24s; }
+
+/* Brand mark pops in */
+.admin-brand-mark {
+  animation: admin-brand-in 0.35s var(--ease-back) both;
+}
+
+/* Page content fades up on load */
+.admin-page > main {
+  animation: admin-page-in 0.3s var(--ease-out-soft) both;
+}
+
+/* Hover and active are filled rows; hover also nudges the row inline */
 .admin-nav-item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
+  min-height: 38px;
   padding: 8px 10px;
   margin-bottom: 2px;
   border-radius: var(--r-sm);
-  font: 500 13.5px/1.2 var(--font-body);
+  font: 500 14px/1.2 var(--font-body);
   color: var(--on-surface-muted);
   -webkit-tap-highlight-color: transparent;
   transition:
     color var(--dur-fast) var(--ease-out-soft),
+    background var(--dur-fast) var(--ease-out-soft),
     transform var(--dur-fast) var(--ease-out-soft);
 }
 
 .admin-nav-item svg {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   flex-shrink: 0;
-  opacity: 0.6;
+  opacity: 0.7;
   transition: opacity var(--dur-fast) var(--ease-out-soft);
 }
 
 .admin-nav-item:hover {
   color: var(--on-surface);
+  background: var(--surface-high);
   transform: translateX(var(--nav-nudge));
 }
 
@@ -1270,9 +1690,11 @@ html[dir="rtl"] {
   opacity: 1;
 }
 
+/* Active state: filled background + inline-start indicator bar */
 .admin-nav-item.active {
   color: var(--primary);
-  transform: translateX(var(--nav-nudge));
+  background: var(--primary-glow-sm);
+  font-weight: 600;
 }
 
 .admin-nav-item.active svg {
@@ -1280,12 +1702,38 @@ html[dir="rtl"] {
   color: var(--primary);
 }
 
+.admin-nav-item.active::before {
+  content: "";
+  position: absolute;
+  inset-block: 5px;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 0 var(--r-full) var(--r-full) 0;
+  background: var(--primary-solid);
+  animation: admin-indicator-in 0.22s var(--ease-back) both;
+}
+
+[dir="rtl"] .admin-nav-item.active::before {
+  border-radius: var(--r-full) 0 0 var(--r-full);
+}
+
+/* Footer: single column section with the tools row + nav actions */
 .admin-sidebar-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  border-top: 1px solid var(--outline);
+}
+
+/* Locale switcher + theme toggle row inside the footer */
+.admin-footer-tools {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 14px 16px;
-  border-top: 1px solid var(--outline);
+  padding: 2px 10px 10px;
+  border-bottom: 1px solid var(--outline);
+  margin-bottom: 4px;
 }
 
 /* Desktop-only collapse control. On mobile the rail is a drawer instead. */
@@ -1294,10 +1742,14 @@ html[dir="rtl"] {
 }
 
 .admin-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 10px 16px;
+  padding-top: calc(10px + env(safe-area-inset-top, 0px));
   background: var(--nav-bg);
   border-bottom: 1px solid var(--outline);
 }
@@ -1345,15 +1797,12 @@ html[dir="rtl"] {
     justify-content: center;
     padding: 8px 0;
     gap: 0;
-  }
-
-  html.nav-collapsed .admin-nav-item:hover,
-  html.nav-collapsed .admin-nav-item.active {
-    transform: none;
+    /* No nudge when icons are centered — it looks wrong */
+    transform: none !important;
   }
 
   html.nav-collapsed .admin-nav-label,
-  html.nav-collapsed .admin-sidebar-brand {
+  html.nav-collapsed .admin-sidebar-brand .admin-brand-name {
     display: none;
   }
 
@@ -1364,8 +1813,23 @@ html[dir="rtl"] {
   }
 
   html.nav-collapsed .admin-sidebar-footer {
+    padding: 8px;
+  }
+
+  html.nav-collapsed .admin-footer-tools {
     flex-direction: column;
-    padding: 10px 8px;
+    padding: 2px 0 10px;
+    gap: 6px;
+  }
+
+  /* Hide the indicator bar when icons-only: bar would sit on icon edge */
+  html.nav-collapsed .admin-nav-item.active::before {
+    display: none;
+  }
+
+  /* No entrance stagger after collapse/expand — only on first load */
+  html.nav-collapsed .admin-sidebar-nav li {
+    animation: none;
   }
 }
 

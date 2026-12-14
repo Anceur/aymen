@@ -6,6 +6,7 @@ import { MAX_PER_LINE, useCart } from "@/lib/cart";
 import { useStoreSettings, type CatalogueProduct, type CatalogueVariant } from "@/lib/queries";
 import { waLink } from "@/lib/whatsapp";
 import { saleOf } from "@/lib/sale";
+import { variantLabel } from "@/lib/variant-options";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -16,11 +17,6 @@ import { Button } from "@/components/ui/button";
  * The seam is real rather than arithmetic: everything here is an action, and
  * everything left there is presentation.
  */
-
-function variantLabel(variant: CatalogueVariant): string {
-  const parts = [variant.size, variant.color_name].filter(Boolean);
-  return parts.length > 0 ? parts.join(" / ") : "—";
-}
 
 export function StockLine({
   selected,
