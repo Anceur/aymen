@@ -4,6 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import tsconfigPaths from "vite-tsconfig-paths";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import { readFileSync } from "node:fs";
+import { nitro } from "nitro/vite";
 
 // The version, baked in at build time: the dashboard compares it with the
 // latest release. Read here so package.json itself never reaches the browser.
@@ -12,14 +13,15 @@ const { version } = JSON.parse(readFileSync(new URL("./package.json", import.met
 // https://vite.dev/config/
 export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(version) },
-  plugins: [
-    tanstackStart({
-      router: { entry: "router.tsx" },
-    }),
-    react(),
-    tailwindcss(),
-    tsconfigPaths(),
-  ],
+ plugins: [
+  tanstackStart({
+    router: { entry: "router.tsx" },
+  }),
+  nitro(),
+  react(),
+  tailwindcss(),
+  tsconfigPaths(),
+],
   server: {
     port: 8080,
     // Bind to the LAN so the storefront can be opened on a phone over the same
